@@ -273,6 +273,8 @@ Use at your own risk. Buy the software.
 
 If you're looking for **Grok Bot keeps quitting when I close the window**, **Grok Bot tray icon on Windows**, **Grok Bot run in background**, or **Grok Bot minimize to tray**, this is it.
 
+Other phrasings this covers: *Grok Bot close to tray*, *Grok Bot minimize to tray*, *Grok Bot hide to tray on Windows*, *Grok Bot run in the background*, *Grok Bot tray icon missing*, *Grok Bot quits on close*, *Grok Bot background app*, *Grok Bot 关闭窗口后程序退出*, *Grok Bot 点叉就退出*.
+
 **技术标签 · Technical tags**
 
 `grok` `grok-bot` `grok-app` `xai` `tray` `system-tray` `tray-icon` `tray-app` `windows-tray` `close-to-tray` `minimize-to-tray` `hide-to-tray` `background-running` `electron` `electron-fuses` `electron-patch` `asar` `app-asar` `windows` `windows-11` `patch` `patcher` `menubar-tray` `托盘` `关闭到托盘` `最小化到托盘` `后台运行` `关窗不退出` `悬浮窗`
