@@ -263,8 +263,18 @@ Use at your own risk. Buy the software.
 
 ---
 
-## 关键词 · Keywords
+## 搜索关键词 · Search terms
 
-`grok` `grok-bot` `xai` `system-tray` `tray-icon` `close-to-tray` `minimize-to-tray` `background-running` `electron` `electron-fuses` `asar` `app-asar` `windows` `windows-11` `patch` `patcher` `nodejs` `desktop-app` `menubar-tray` `托盘` `关闭到托盘`
+**中文**　Grok Bot 在 Windows 上没有「关闭到托盘」「最小化到托盘」「后台运行」这类选项，点右上角的 × 会直接整个退出，托盘里什么都不剩。本仓库是 Grok Bot 的托盘补丁：关窗后隐藏到系统托盘、托盘图标常驻任务栏、左键唤回窗口、右键菜单退出、关机注销正常放行，并且支持官方自动更新后一键重新打补丁。
 
-<!-- topics: grok-bot, grok, xai, system-tray, electron, asar, electron-fuses, windows, close-to-tray, minimize-to-tray, tray-icon, patcher, nodejs, desktop-app -->
+如果你正在找 **Grok Bot 关窗不退出**、**Grok Bot 托盘图标**、**Grok Bot 后台常驻**、**Grok Bot 最小化到托盘** 这类方案，就是这里。
+
+**English**　Grok Bot for Windows has no "close to tray", "minimize to tray", or "run in background" option — clicking the `×` button quits the whole app and leaves nothing in the tray. This repo patches Grok Bot so that closing the window hides it to the system tray: the tray icon stays pinned, left-click restores the window, the right-click menu quits, system shutdown and logoff are let through, and a one-shot script re-applies the patch after an official auto-update.
+
+If you're looking for **Grok Bot keeps quitting when I close the window**, **Grok Bot tray icon on Windows**, **Grok Bot run in background**, or **Grok Bot minimize to tray**, this is it.
+
+**技术标签 · Technical tags**
+
+`grok` `grok-bot` `grok-app` `xai` `tray` `system-tray` `tray-icon` `tray-app` `windows-tray` `close-to-tray` `minimize-to-tray` `hide-to-tray` `background-running` `electron` `electron-fuses` `electron-patch` `asar` `app-asar` `windows` `windows-11` `patch` `patcher` `menubar-tray` `托盘` `关闭到托盘` `最小化到托盘` `后台运行` `关窗不退出` `悬浮窗`
+
+<!-- topics: grok-bot, grok, grok-app, xai, tray, system-tray, tray-app, tray-icon, windows-tray, close-to-tray, minimize-to-tray, hide-to-tray, background-running, electron, electron-fuses, electron-patch, asar, windows, windows-11, patcher -->
