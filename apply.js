@@ -18,11 +18,14 @@ const { resolveAppDir, layout } = require("./paths.js");
 
 const MARK = "__GB_TRAY_PATCH_V1__";
 
-// 原始代码：关闭时只在特定条件下隐藏（macOS 菜单栏模式）
-const OLD_CLOSE = 'e.on("close",t=>{pYn()&&(t.preventDefault(),pg.hide(e,"mount"))})';
-// 补丁后：托盘模式开启时同样拦截关闭并隐藏
-const NEW_CLOSE =
-  'e.on("close",t=>{if(pYn()){t.preventDefault(),pg.hide(e,"mount");return}globalThis.__GB_TRAY===!0&&(t.preventDefault(),pg.hide(e,"tray"))})';
+// 关窗处理的结构锚点 / structural anchor for the close handler.
+// 上游代码形如 / upstream shape:
+//   e.on("close",t=>{<guard>()&&(t.preventDefault(),<hide>(e,"mount"))})
+// 压缩后的变量名每次构建都会变（1.3.0 是 pYn/pg，1.9.0 变成 zxr/My），
+// 所以按结构匹配而不是死字符串，避免每次升级都要改代码。
+// Minified identifiers change on every build (1.3.0: pYn/pg, 1.9.0: zxr/My),
+// so match by shape instead of by literal string.
+const CLOSE_RE = /\.on\("close",(\w+)=>\{(\w+)\(\)&&\(\1\.preventDefault\(\),([\w$.]+)\((\w+),"mount"\)\)\}\)/g;
 
 const sha = (b) => crypto.createHash("sha256").update(b).digest("hex");
 
@@ -56,6 +59,29 @@ function appIsRunning() {
   } catch (e) {
     return false;
   }
+}
+
+function appVersion(buf) {
+  try {
+    return JSON.parse(entryOf(buf, "package.json").toString("utf8")).version || "?";
+  } catch (e) {
+    return "?";
+  }
+}
+
+function patchClose(appText) {
+  const hits = (appText.match(CLOSE_RE) || []).length;
+  if (hits !== 1) {
+    throw new Error(
+      `关窗处理代码匹配到 ${hits} 处（期望 1 处），该版本可能改过这段逻辑，补丁需要重新适配。\n` +
+        `close-handler pattern matched ${hits} time(s), expected 1. This build probably changed that logic; the patch needs updating.`
+    );
+  }
+  return appText.replace(
+    CLOSE_RE,
+    (full, ev, guard, hide, win) =>
+      `.on("close",${ev}=>{(${guard}()||globalThis.__GB_TRAY===!0)&&(${ev}.preventDefault(),${hide}(${win},"mount"))})`
+  );
 }
 
 function main() {
@@ -129,19 +155,15 @@ function main() {
       }
     }
 
-    const orig = fs.readFileSync(L.asarBak);
+    // dry-run 且还没有备份时，直接读当前包作为来源（预览不写盘）
+    // In dry-run without a backup yet, read the current asar as the source.
+    const srcPath = fs.existsSync(L.asarBak) ? L.asarBak : L.asar;
+    const orig = fs.readFileSync(srcPath);
     const appText = entryOf(orig, "dist/electron-main/main-app.cjs").toString("utf8");
     const entryText = entryOf(orig, "dist/electron-main/main.cjs").toString("utf8");
+    console.log("     Grok Bot 版本 / version: " + appVersion(orig));
 
-    const hits = appText.split(OLD_CLOSE).length - 1;
-    if (hits !== 1) {
-      throw new Error(
-        `关窗处理代码匹配到 ${hits} 处（期望 1 处），该版本可能改过这段逻辑，补丁需要重新适配。\n` +
-          `close-handler pattern matched ${hits} time(s), expected 1. This build probably changed that logic; the patch needs updating.`
-      );
-    }
-
-    const patchedApp = appText.replace(OLD_CLOSE, NEW_CLOSE);
+    const patchedApp = patchClose(appText);
     const patchedEntry =
       entryText + "\n" + fs.readFileSync(path.join(__dirname, "tray-snippet.js"), "utf8") + "\n";
 
